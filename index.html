@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wairo Maker — Traditional Japanese Color Palettes</title>
+<meta name="description" content="Build color palettes from traditional Japanese colors (wairo): sakura, indigo, matcha and 60 named colors with meanings. Copy CSS, download a palette card, check contrast. Free, in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Kaisei+Tokumin:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Kaisei Tokumin", serif; background: #f4efe4; color: #2b2620; min-height: 100vh; }
+  header { text-align: center; padding: 22px 16px 6px; }
+  h1 { font-family: "Yuji Syuku", serif; font-size: clamp(30px, 6vw, 46px); font-weight: 400; }
+  h1 .jp { color: #165e83; }
+  .sub { color: #6b6152; font-size: 14px; margin-top: 4px; }
+  main { max-width: 1080px; margin: 16px auto; padding: 0 14px 30px; display: flex; flex-direction: column; gap: 18px; }
+  .panel { background: #fffdf6; border: 1px solid #ddd2ba; border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(80,60,20,.08); }
+  h2 { font-size: 15px; letter-spacing: .08em; color: #8a7a5c; margin: 0 0 10px; text-transform: uppercase; }
+  #palette { display: flex; height: 190px; border-radius: 12px; overflow: hidden; border: 1px solid #ddd2ba; }
+  .stripe { flex: 1; position: relative; cursor: pointer; transition: flex .25s; min-width: 0; }
+  .stripe:hover { flex: 1.35; }
+  .stripe .info { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px; font-size: 13px; line-height: 1.35; }
+  .stripe .jp { font-family: "Yuji Syuku", serif; font-size: 21px; display: block; }
+  .stripe .hex { font-family: monospace; font-size: 12.5px; opacity: .85; }
+  .stripe .x { position: absolute; top: 6px; right: 8px; font-size: 15px; opacity: 0; }
+  .stripe:hover .x { opacity: .8; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button.act { font-family: inherit; font-size: 14px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid #2b2620; background: #2b2620; color: #f4efe4; cursor: pointer; }
+  button.act:hover { background: #165e83; border-color: #165e83; }
+  button.ghost { background: transparent; color: #2b2620; }
+  button.ghost:hover { color: #fff; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .preset { display: flex; align-items: center; gap: 8px; border: 1.5px solid #e3d8bf; background: #fff; border-radius: 999px; padding: 4px 12px 4px 4px; cursor: pointer; font-family: inherit; font-size: 13px; }
+  .preset .dots { display: flex; }
+  .preset .dots i { width: 16px; height: 16px; border-radius: 50%; display: block; margin-left: -5px; border: 1.5px solid #fff; }
+  .preset .dots i:first-child { margin-left: 0; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+  .filters button { font-family: inherit; font-size: 13px; padding: 6px 13px; border-radius: 999px; border: 1.5px solid #cbbd9c; background: #fff; cursor: pointer; }
+  .filters button.sel { background: #2b2620; color: #f4efe4; border-color: #2b2620; }
+  .filters input { font-family: inherit; font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid #cbbd9c; background: #fff; flex: 1; min-width: 150px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  .sw { border: 1px solid #e3d8bf; border-radius: 10px; overflow: hidden; cursor: pointer; background: #fff; text-align: left; font-family: inherit; padding: 0; }
+  .sw .chip { height: 54px; position: relative; }
+  .sw .chip .plus { position: absolute; right: 7px; top: 5px; font-size: 16px; opacity: 0; }
+  .sw:hover .chip .plus { opacity: .9; }
+  .sw .meta { padding: 6px 8px 8px; font-size: 12px; line-height: 1.35; color: #5c5240; }
+  .sw .meta b { color: #2b2620; font-size: 13px; }
+  .sw .meta .hex { font-family: monospace; font-size: 11.5px; }
+  .sw.inpal { outline: 2.5px solid #165e83; outline-offset: -2.5px; }
+  #detail { display: none; gap: 16px; align-items: center; }
+  #detail.show { display: flex; flex-wrap: wrap; }
+  #detailChip { width: 130px; height: 130px; border-radius: 12px; border: 1px solid #ddd2ba; flex: none; }
+  #detailText { flex: 1; min-width: 240px; line-height: 1.6; font-size: 14.5px; }
+  #detailText .big { font-family: "Yuji Syuku", serif; font-size: 32px; }
+  #detailText code { background: #f0e8d5; padding: 2px 7px; border-radius: 5px; font-size: 13px; cursor: pointer; }
+  .pairs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pair { border-radius: 9px; padding: 9px 13px; font-size: 13.5px; border: 1px solid rgba(0,0,0,.12); }
+  .pair small { opacity: .75; font-family: monospace; }
+  .hint { color: #8a7a5c; font-size: 13px; margin-top: 8px; }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: #2b2620; color: #f4efe4; padding: 10px 20px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; z-index: 9; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  footer { text-align: center; color: #8a7a5c; font-size: 12.5px; padding: 0 16px 26px; line-height: 1.7; }
+  footer a { color: #165e83; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="jp">和色</span> Wairo Maker</h1>
+  <div class="sub">Palettes from 60 traditional Japanese colors — each with a name, a story, and a season.</div>
+</header>
+<main>
+  <section class="panel">
+    <h2>Your palette <span style="text-transform:none; letter-spacing:0">(click a stripe to remove)</span></h2>
+    <div id="palette"></div>
+    <div class="btns">
+      <button class="act" id="harmony">🎲 Generate harmony</button>
+      <button class="act ghost" id="shuffle">Shuffle order</button>
+      <button class="act ghost" id="copyCss">Copy CSS variables</button>
+      <button class="act ghost" id="copyHex">Copy hex list</button>
+      <button class="act ghost" id="dlCard">⬇ Palette card PNG</button>
+      <button class="act ghost" id="copyLink">Copy share link</button>
+      <button class="act ghost" id="toWagara">Use in Wagara Maker →</button>
+    </div>
+    <div class="hint" id="contrastHint"></div>
+    <div class="pairs" id="pairs" style="margin-top:8px"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Seasonal presets</h2>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section class="panel" id="detail">
+    <div id="detailChip"></div>
+    <div id="detailText"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Traditional colors — click to add</h2>
+    <div class="filters" id="filters">
+      <input id="search" type="search" placeholder="Search: sakura, indigo, matcha…">
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<footer>Color values follow commonly published traditional-color references; names and meanings are the treasure.<br>
+Pairs well with <a href="https://kurimob-cmd.github.io/WagaraMaker/">Wagara Maker</a> — Japanese pattern generator. Free, no sign-up.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// [romaji, kanji, hex, family, meaning]
+const COLORS = [
+ ["Sakura-iro","桜色","#FEDFE1","pink","Cherry-blossom pink, the color of spring itself"],
+ ["Momo-iro","桃色","#F09199","pink","Peach blossom, girls' festival color"],
+ ["Toki-iro","鴇色","#F4B3C2","pink","Crested ibis wing pink"],
+ ["Usubeni","薄紅","#F0908D","pink","Pale crimson, a whisper of rouge"],
+ ["Beni","紅","#D7003A","red","Safflower crimson, once worth its weight in gold"],
+ ["Shu-iro","朱色","#EB471F","red","Vermilion of shrine gates, warding off evil"],
+ ["Akane-iro","茜色","#B7282E","red","Madder root red, dyed since ancient times"],
+ ["Enji","臙脂","#9D2933","red","Deep rouge from cochineal"],
+ ["Azuki-iro","小豆色","#96514D","red","Red-bean brown, sweet and earthy"],
+ ["Kaki-iro","柿色","#ED6D3D","orange","Persimmon orange of late autumn"],
+ ["Daidai-iro","橙色","#EE7800","orange","Bitter-orange, symbol of generations"],
+ ["Mikan-iro","蜜柑色","#F08300","orange","Mandarin orange, winter sunshine"],
+ ["Kohaku-iro","琥珀色","#BF783A","orange","Amber, fossilized light"],
+ ["Ochiba-iro","落葉色","#E49E61","orange","Fallen-leaf tan"],
+ ["Yamabuki-iro","山吹色","#F8B500","yellow","Golden kerria flowers; also slang for gold coins"],
+ ["Kin-iro","金色","#E6B422","yellow","Gold, divine light in Buddhist art"],
+ ["Ukon-iro","鬱金色","#FABF14","yellow","Turmeric yellow, dyed for celebration"],
+ ["Tamago-iro","卵色","#FCD575","yellow","Egg-yolk cream"],
+ ["Karashi-iro","芥子色","#D0AF4C","yellow","Mustard seed, muted and warm"],
+ ["Uguisu-iro","鶯色","#928C36","green","Japanese bush warbler, herald of spring"],
+ ["Matcha-iro","抹茶色","#B5CAA0","green","Whisked matcha foam"],
+ ["Moegi-iro","萌葱色","#AACF53","green","Sprouting onion green, fresh shoots"],
+ ["Wakaba-iro","若葉色","#C7DC68","green","Young leaves in early summer"],
+ ["Midori","緑","#3EB370","green","Verdant green of new growth"],
+ ["Tokiwa-iro","常磐色","#007B43","green","Evergreen, unchanging through winter"],
+ ["Fukamidori","深緑","#00552E","green","Deep forest green"],
+ ["Byakuroku","白緑","#D6E9CA","green","Pale green-white, mist over fields"],
+ ["Aotake-iro","青竹色","#7EBEAB","green","Green bamboo, flexible strength"],
+ ["Seiji-iro","青磁色","#A8C3BC","blue","Celadon glaze, serene ceramics"],
+ ["Asagi-iro","浅葱色","#00A3AF","blue","Pale onion blue-green of the Shinsengumi coats"],
+ ["Mizu-iro","水色","#BCE2E8","blue","Clear water"],
+ ["Sora-iro","空色","#A0D8EF","blue","Daytime sky"],
+ ["Wasurenagusa-iro","勿忘草色","#89C3EB","blue","Forget-me-not blue"],
+ ["Hanada-iro","縹色","#2792C3","blue","Dayflower blue, a commoner's dye"],
+ ["Ai-iro","藍色","#165E83","blue","Indigo — Japan Blue, dyed by fermentation"],
+ ["Kon-iro","紺色","#223A70","blue","Deep navy of work clothes and school uniforms"],
+ ["Ruri-iro","瑠璃色","#1E50A2","blue","Lapis lazuli, treasure of Buddhism"],
+ ["Tetsukon","鉄紺","#17184B","blue","Iron navy, nearly black"],
+ ["Fuji-iro","藤色","#BBBCDE","purple","Wisteria blossom, elegant and fleeting"],
+ ["Shion-iro","紫苑色","#867BA9","purple","Tatarian aster, autumn purple"],
+ ["Murasaki","紫","#884898","purple","Purple root dye, color of nobility"],
+ ["Ayame-iro","菖蒲色","#674598","purple","Iris purple of early summer"],
+ ["Nasukon","茄子紺","#824880","purple","Eggplant navy"],
+ ["Budō-iro","葡萄色","#522F60","purple","Grape, deep and rich"],
+ ["Ebicha","海老茶","#773C30","brown","Shrimp brown, an Edo fashion color"],
+ ["Cha-iro","茶色","#965042","brown","Tea brown"],
+ ["Kogecha","焦茶","#6F4B3E","brown","Scorched tea, dark roast"],
+ ["Kuri-iro","栗色","#762F07","brown","Chestnut shell"],
+ ["Hinoki-iro","檜皮色","#965036","brown","Cypress bark roofing"],
+ ["Gofun-iro","胡粉色","#FFFFFC","neutral","Shell white pigment of Japanese painting"],
+ ["Kinari-iro","生成り色","#FBFAF5","neutral","Undyed natural cloth"],
+ ["Shironeri","白練","#F3F3F2","neutral","Bleached silk white"],
+ ["Gin-iro","銀色","#C0C0C0","neutral","Silver, moonlight metal"],
+ ["Nezumi-iro","鼠色","#949495","neutral","Mouse gray, beloved in Edo chic"],
+ ["Rikyūnezumi","利休鼠","#888E7E","neutral","Tea-master Rikyū's gray-green"],
+ ["Ainezumi","藍鼠","#6C848D","neutral","Indigo mouse gray"],
+ ["Sumi-iro","墨色","#595857","neutral","Ink stick gray, sumi-e painting"],
+ ["Kachi-iro","勝色","#4D4C61","neutral","Victory color — indigo dyed so deep it 'wins'"],
+ ["Kuro","黒","#2B2B2B","neutral","Black lacquer"],
+ ["Ro-iro","呂色","#0C0C0C","neutral","Glossy black of lacquerware"],
+];
+const PRESETS = [
+ ["Spring — Sakura", ["#FEDFE1","#F4B3C2","#AACF53","#FFFFFC","#884898"]],
+ ["Summer — Indigo", ["#165E83","#2792C3","#A0D8EF","#FBFAF5","#EB471F"]],
+ ["Autumn — Momiji", ["#B7282E","#ED6D3D","#F8B500","#6F4B3E","#FBFAF5"]],
+ ["Winter — Snow", ["#F3F3F2","#89C3EB","#223A70","#595857","#D7003A"]],
+ ["Tea House", ["#B5CAA0","#888E7E","#965042","#FBFAF5","#2B2B2B"]],
+ ["Edo Chic", ["#949495","#6C848D","#4D4C61","#96514D","#FBFAF5"]],
+ ["Shrine Festival", ["#EB471F","#FFFFFC","#E6B422","#007B43","#2B2B2B"]],
+ ["Wisteria Dusk", ["#BBBCDE","#867BA9","#522F60","#FEDFE1","#17184B"]],
+];
+const byHex = Object.fromEntries(COLORS.map(c => [c[2], c]));
+let palette = ["#165E83","#FEDFE1","#EB471F","#FBFAF5"];
+let filter = "all";
+
+const $ = id => document.getElementById(id);
+const lum = hex => {
+  const [r,g,b] = [1,3,5].map(i => parseInt(hex.substr(i,2),16)/255)
+    .map(v => v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4));
+  return .2126*r + .7152*g + .0722*b;
+};
+const contrast = (a,b) => (Math.max(lum(a),lum(b))+.05) / (Math.min(lum(a),lum(b))+.05);
+const textOn = hex => contrast(hex,"#2B2B2B") > contrast(hex,"#FFFFFF") ? "#2B2B2B" : "#FFFFFF";
+const hsl = hex => {
+  let [r,g,b] = [1,3,5].map(i => parseInt(hex.substr(i,2),16)/255);
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b); let h = 0;
+  if (mx !== mn) {
+    if (mx === r) h = ((g-b)/(mx-mn)) % 6;
+    else if (mx === g) h = (b-r)/(mx-mn) + 2;
+    else h = (r-g)/(mx-mn) + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  const l = (mx+mn)/2, s = mx === mn ? 0 : (mx-mn)/(1-Math.abs(2*l-1));
+  return [h, s, l];
+};
+
+function renderPalette() {
+  const wrap = $("palette"); wrap.innerHTML = "";
+  for (const hex of palette) {
+    const c = byHex[hex] || [hex, "", hex];
+    const d = document.createElement("div");
+    d.className = "stripe"; d.style.background = hex; d.style.color = textOn(hex);
+    d.innerHTML = `<span class="x">✕</span><div class="info"><span class="jp">${c[1]}</span>${c[0]}<br><span class="hex">${hex}</span></div>`;
+    d.title = "Click to remove";
+    d.onclick = () => {
+      if (palette.length <= 2) return toast("Keep at least 2 colors");
+      palette = palette.filter(h => h !== hex); renderAll();
+    };
+    wrap.append(d);
+  }
+  // readable text pairs
+  const pairs = [];
+  for (const bg of palette) for (const fg of palette)
+    if (bg !== fg && contrast(bg,fg) >= 4.5) pairs.push([bg,fg,contrast(bg,fg)]);
+  pairs.sort((a,b) => b[2]-a[2]);
+  $("contrastHint").textContent = pairs.length
+    ? "Readable text combinations (contrast ≥ 4.5):" : "No text-safe pairs yet — add a very light or very dark color.";
+  $("pairs").innerHTML = pairs.slice(0,6).map(([bg,fg,r]) =>
+    `<span class="pair" style="background:${bg};color:${fg}">Aa ${(byHex[fg]||[])[0]||fg} on ${(byHex[bg]||[])[0]||bg} <small>${r.toFixed(1)}:1</small></span>`).join("");
+  document.querySelectorAll(".sw").forEach(el =>
+    el.classList.toggle("inpal", palette.includes(el.dataset.hex)));
+  history.replaceState(null, "", "#" + palette.map(h => h.slice(1)).join("-"));
+}
+
+function renderGrid() {
+  const q = $("search").value.trim().toLowerCase();
+  const grid = $("grid"); grid.innerHTML = "";
+  for (const c of COLORS) {
+    if (filter !== "all" && c[3] !== filter) continue;
+    if (q && !(c[0].toLowerCase().includes(q) || c[1].includes(q) || c[4].toLowerCase().includes(q))) continue;
+    const b = document.createElement("button");
+    b.className = "sw"; b.dataset.hex = c[2];
+    b.innerHTML = `<div class="chip" style="background:${c[2]};color:${textOn(c[2])}"><span class="plus">＋</span></div>
+      <div class="meta"><b>${c[1]} ${c[0]}</b><br><span class="hex">${c[2]}</span></div>`;
+    b.onclick = () => { showDetail(c); addColor(c[2]); };
+    grid.append(b);
+  }
+  if (!grid.children.length) grid.innerHTML = `<div class="hint">No colors match.</div>`;
+}
+function addColor(hex) {
+  if (palette.includes(hex)) return;
+  if (palette.length >= 6) { toast("Palette is full (6) — remove one first"); return; }
+  palette.push(hex); renderPalette();
+}
+function showDetail(c) {
+  const [h,s,l] = hsl(c[2]);
+  const [r,g,b] = [1,3,5].map(i => parseInt(c[2].substr(i,2),16));
+  $("detail").classList.add("show");
+  $("detailChip").style.background = c[2];
+  $("detailText").innerHTML =
+    `<span class="big">${c[1]}</span> <b>${c[0]}</b><br>${c[4]}<br>
+     <code data-copy="${c[2]}">${c[2]}</code> <code data-copy="rgb(${r}, ${g}, ${b})">rgb(${r}, ${g}, ${b})</code>
+     <code data-copy="hsl(${Math.round(h)}, ${Math.round(s*100)}%, ${Math.round(l*100)}%)">hsl(${Math.round(h)}, ${Math.round(s*100)}%, ${Math.round(l*100)}%)</code>
+     <span class="hint">click a code to copy</span>`;
+  $("detailText").querySelectorAll("code").forEach(el =>
+    el.onclick = () => navigator.clipboard.writeText(el.dataset.copy).then(() => toast("Copied " + el.dataset.copy)));
+}
+function renderAll() { renderGrid(); renderPalette(); }
+
+function harmony() {
+  const base = COLORS[Math.floor(Math.random()*COLORS.length)];
+  const [bh] = hsl(base[2]);
+  const targets = [0, 30, 180, 210].map(o => (bh + o) % 360);
+  const picked = [base[2]];
+  for (const t of targets.slice(1)) {
+    const cands = COLORS.filter(c => !picked.includes(c[2]))
+      .map(c => { const [h,s,l] = hsl(c[2]);
+        const dh = Math.min(Math.abs(h-t), 360-Math.abs(h-t));
+        return [dh + Math.abs(l-.55)*40 - s*18, c]; })
+      .sort((a,b) => a[0]-b[0]).slice(0,5);
+    picked.push(cands[Math.floor(Math.random()*cands.length)][1][2]);
+  }
+  const neutrals = COLORS.filter(c => c[3] === "neutral" && !picked.includes(c[2]));
+  picked.push(neutrals[Math.floor(Math.random()*neutrals.length)][2]);
+  palette = picked; renderAll();
+  toast("Harmony around " + base[1] + " " + base[0]);
+}
+
+function buildControls() {
+  const pw = $("presets");
+  for (const [name, hexes] of PRESETS) {
+    const b = document.createElement("button");
+    b.className = "preset";
+    b.innerHTML = `<span class="dots">${hexes.map(h => `<i style="background:${h}"></i>`).join("")}</span>${name}`;
+    b.onclick = () => { palette = [...hexes]; renderAll(); };
+    pw.append(b);
+  }
+  const fams = ["all","pink","red","orange","yellow","green","blue","purple","brown","neutral"];
+  const fw = $("filters");
+  for (const f of fams) {
+    const b = document.createElement("button");
+    b.textContent = f; if (f === "all") b.classList.add("sel");
+    b.onclick = () => { filter = f;
+      fw.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
+      renderGrid(); renderPalette(); };
+    fw.append(b);
+  }
+  $("search").oninput = () => { renderGrid(); renderPalette(); };
+  $("harmony").onclick = harmony;
+  $("shuffle").onclick = () => { palette.sort(() => Math.random()-.5); renderPalette(); };
+  $("copyCss").onclick = () => {
+    const css = ":root {\n" + palette.map((hex,i) => {
+      const name = ((byHex[hex]||[])[0] || "color-"+(i+1)).toLowerCase().replace(/[^a-z]+/g,"-");
+      return `  --wairo-${name}: ${hex};`;
+    }).join("\n") + "\n}";
+    navigator.clipboard.writeText(css).then(() => toast("CSS variables copied"));
+  };
+  $("copyHex").onclick = () =>
+    navigator.clipboard.writeText(palette.join(", ")).then(() => toast("Hex list copied"));
+  $("copyLink").onclick = () =>
+    navigator.clipboard.writeText(location.href).then(() => toast("Share link copied"));
+  $("toWagara").onclick = () => {
+    const [bg, fg, ac] = [palette[0], palette[1], palette[2] || palette[1]];
+    const hash = encodeURIComponent(JSON.stringify({p:"seigaiha", b:bg, f:fg, a:ac, s:80, l:4}));
+    window.open("https://kurimob-cmd.github.io/WagaraMaker/#" + hash, "_blank");
+  };
+  $("dlCard").onclick = () => {
+    const cv = document.createElement("canvas"); cv.width = 1200; cv.height = 800;
+    const ctx = cv.getContext("2d");
+    const w = cv.width / palette.length;
+    palette.forEach((hex, i) => {
+      ctx.fillStyle = hex; ctx.fillRect(i*w, 0, w+1, cv.height);
+      const c = byHex[hex] || [hex, ""];
+      ctx.fillStyle = textOn(hex);
+      ctx.font = "64px 'Yuji Syuku', serif";
+      ctx.fillText(c[1], i*w + 26, cv.height - 130);
+      ctx.font = "30px 'Kaisei Tokumin', serif";
+      ctx.fillText(c[0], i*w + 28, cv.height - 82);
+      ctx.font = "26px monospace";
+      ctx.fillText(hex, i*w + 28, cv.height - 42);
+    });
+    const a = document.createElement("a");
+    a.href = cv.toDataURL("image/png"); a.download = "wairo-palette.png"; a.click();
+    toast("Palette card saved");
+  };
+}
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+try {
+  if (location.hash.length > 1) {
+    const hexes = location.hash.slice(1).split("-")
+      .map(h => "#" + h.toUpperCase()).filter(h => byHex[h]);
+    if (hexes.length >= 2) palette = hexes.slice(0,6);
+  }
+} catch (e) {}
+buildControls();
+renderAll();
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6eab04615e0d4e8c944a2d7a89e90d4f"}'></script>
+</body>
+</html>
